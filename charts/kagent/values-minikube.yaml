@@ -1,0 +1,120 @@
+# Kagent configuration for Minikube
+# Optimized for local development with lower resource requirements
+
+global:
+  # Global settings for Kagent
+  image:
+    registry: ghcr.io
+    repository: kubernetes-ai/kagent
+    tag: "v0.1.0"  # Replace with the latest stable version
+    pullPolicy: IfNotPresent
+
+# Controller manager configuration
+controllerManager:
+  manager:
+    # Resource requests and limits appropriate for Minikube
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 200m
+        memory: 256Mi
+
+    # Enable leader election for HA (not critical for local dev)
+    leaderElection:
+      enabled: false
+
+    # Metrics binding for observability
+    metrics:
+      bindAddress: :8443
+
+    # Health probe configuration
+    health:
+      healthProbeBindAddress: :8081
+
+# OpenAI API configuration
+openai:
+  # API key will be passed at deployment time via --set
+  # apiKey: ""  # This will be set during deployment
+
+  # Model to use (cheaper/faster for development)
+  model: gpt-3.5-turbo
+
+  # API endpoint (defaults to OpenAI)
+  baseURL: ""
+
+# Namespaces to watch and analyze
+watchNamespaces:
+  - default  # Watch the default namespace where our Todo app runs
+  # Add other namespaces as needed
+  # - todo-app
+
+# Analysis and optimization settings
+analysis:
+  # Enable resource analysis
+  resourceAnalysis:
+    enabled: true
+    interval: 300s  # Analyze every 5 minutes
+
+  # Enable optimization recommendations
+  optimization:
+    enabled: true
+    threshold:
+      cpuUtilization: 20  # Recommend optimization if CPU utilization is < 20% or > 80%
+      memoryUtilization: 20  # Same for memory
+
+  # Enable cost analysis
+  costAnalysis:
+    enabled: true
+
+# Affinity and tolerations for Minikube
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: kubernetes.io/os
+          operator: In
+          values:
+          - linux
+
+# Tolerations to run on Minikube nodes
+tolerations: []
+
+# Node selector to run on specific nodes (empty for any node)
+nodeSelector: {}
+
+# Priority class name (empty for default priority)
+priorityClassName: ""
+
+# Service account configuration
+serviceAccount:
+  # Annotations to add to the service account
+  annotations: {}
+
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name: ""
+
+# RBAC configuration
+rbac:
+  # Create RBAC resources
+  create: true
+
+  # Enable cluster admin permissions (needed for analysis)
+  clusterRole: true
+
+# Additional configuration
+config:
+  # Log level
+  logLevel: info
+
+  # Feature flags
+  features:
+    # Enable pod optimization recommendations
+    podOptimization: true
+    # Enable horizontal pod autoscaler recommendations
+    hpaRecommendations: false  # Disabled for simplicity in local env
+    # Enable vertical pod autoscaler recommendations
+    vpaRecommendations: true

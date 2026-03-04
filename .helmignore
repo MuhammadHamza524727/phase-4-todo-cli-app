@@ -1,0 +1,23 @@
+# Helm ignore file
+.git/
+.gitignore
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env*
+*.log
+coverage/
+.pytest_cache/
+history/
+specs/
+docs/
+.specify/
+.claude/

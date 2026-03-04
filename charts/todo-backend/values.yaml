@@ -1,0 +1,41 @@
+# Docker image configuration
+image:
+  repository: todo-backend   # Image name (loaded into Minikube)
+  tag: latest                # Image tag
+  pullPolicy: Never          # Never pull from registry — use local Minikube cache
+
+# Number of pod replicas
+replicaCount: 1
+
+# Service configuration
+service:
+  type: ClusterIP
+  port: 8000                 # Service port (cluster-internal)
+  targetPort: 8000           # Container port
+
+# Kubernetes Secret name holding DATABASE_URL, JWT_SECRET, OPENAI_API_KEY
+# Created by operator before deployment: kubectl create secret generic todo-secrets ...
+secretName: todo-secrets
+
+# CPU and memory resource requests/limits
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+# Liveness probe — checks if the container is alive
+livenessProbe:
+  path: /health
+  initialDelaySeconds: 20
+  periodSeconds: 30
+  failureThreshold: 3
+
+# Readiness probe — checks if the container is ready to serve traffic
+readinessProbe:
+  path: /health
+  initialDelaySeconds: 15
+  periodSeconds: 10
+  failureThreshold: 3

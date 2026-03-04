@@ -248,6 +248,12 @@ See `.specify/memory/constitution.md` for code quality, testing, performance, se
 - Neon Serverless PostgreSQL (existing Task table from Spec 002 — no schema changes) (005-mcp-task-tools)
 - Python 3.11 (Backend) + FastAPI, SQLModel, asyncpg, SQLAlchemy (async) (006-conversation-persistence)
 - Neon Serverless PostgreSQL (existing — Conversation and Message tables from Spec 004) (006-conversation-persistence)
+- Python 3.11 (backend), TypeScript / Node.js 20 (frontend) + FastAPI + uvicorn + psycopg2-binary + SQLModel (backend); Next.js 16+ + React 18+ (frontend) (007-docker-containerization)
+- Neon Serverless PostgreSQL (external; not containerized) (007-docker-containerization)
+- YAML (Helm templates / Kubernetes manifests); Helm 3+ + Helm 3+, Minikube, kubectl, Docker Desktop (008-helm-deployment)
+- Neon Serverless PostgreSQL (external — no cluster storage needed) (008-helm-deployment)
+- Bash/Shell (setup scripts), YAML (Kagent Helm values) + kubectl-ai (Krew plugin), Kagent (Helm-deployed in-cluster agent), kubectl, Helm 3+ (009-kubernetes-ai-ops)
+- N/A (no database changes; operates on live Kubernetes cluster state) (009-kubernetes-ai-ops)
 
 ## Recent Changes
 - 001-todo-web-app: Added Python 3.11 (Backend/FastAPI), JavaScript/TypeScript (Frontend/Next.js 16+) + Next.js 16+ (App Router), FastAPI, SQLModel, Better Auth, Neon Serverless PostgreSQL

@@ -1,0 +1,45 @@
+# Docker image configuration
+image:
+  repository: todo-frontend
+  tag: latest
+  pullPolicy: Never          # Never pull from registry — use local Minikube cache
+
+# Number of pod replicas
+replicaCount: 1
+
+# Service configuration
+service:
+  type: NodePort
+  port: 3000
+  targetPort: 3000
+  nodePort: 30080            # Pin NodePort; set to 0 for auto-assignment if 30080 conflicts
+
+# Backend service URL used by the frontend application
+# IMPORTANT: NEXT_PUBLIC_API_BASE_URL is baked at build time in Next.js.
+# Rebuild the frontend image with:
+#   docker build --build-arg NEXT_PUBLIC_API_BASE_URL=http://todo-backend:8000 -t todo-frontend:latest ./frontend
+# This value is for documentation only — it cannot be injected at runtime.
+backendApiUrl: "http://todo-backend:8000"
+
+# CPU and memory resource requests/limits
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+# Liveness probe — checks if the container is alive
+livenessProbe:
+  path: /
+  initialDelaySeconds: 30
+  periodSeconds: 30
+  failureThreshold: 3
+
+# Readiness probe — checks if the container is ready to serve traffic
+readinessProbe:
+  path: /
+  initialDelaySeconds: 20
+  periodSeconds: 10
+  failureThreshold: 3

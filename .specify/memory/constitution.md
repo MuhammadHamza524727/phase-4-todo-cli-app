@@ -1,49 +1,95 @@
 <!--
 Sync Impact Report:
-- Version change: 1.1.0 → 2.0.0
+- Version change: 2.0.0 → 2.1.0
 - Modified principles:
-  - "Separation of Concerns" → "Separation of Concerns (Monorepo)"
-  - "Architecture Standards" expanded for Phase III AI stack
-  - "Success Criteria" expanded for Phase III chatbot features
+  - "Zero Manual Coding" expanded to cover Kubernetes/Helm agentic workflow
+  - "Architecture Standards" expanded with Phase IV K8s deployment stack
+  - "Success Criteria" expanded with Phase IV deployment criteria
 - Added sections:
-  - AI Chatbot Architecture
-  - MCP-Driven Task Operations
-  - Conversation Management
-  - Phase III Spec Mapping
+  - Phase IV Core Principles (Container-First Architecture, Declarative Infrastructure,
+    AI-Assisted Kubernetes Operations)
+  - Phase IV Kubernetes Deployment Architecture
+  - Infrastructure Rules
+  - AI Agent Operating Model (Gordon / kubectl-ai / Kagent)
+  - Deployment Standards
+  - Observability & Health Rules
+  - Phase IV Security Rules
+  - Phase IV Spec Mapping
+  - Phase IV Completion Criteria
 - Removed sections: None
 - Templates requiring updates:
-  - .specify/templates/plan-template.md (⚠ pending — add AI/MCP constitution gates)
+  - .specify/templates/plan-template.md (⚠ pending — add K8s/Helm constitution gates)
   - .specify/templates/spec-template.md (⚠ pending — no structural changes needed)
   - .specify/templates/tasks-template.md (⚠ pending — no structural changes needed)
 - Follow-up TODOs: None
 -->
-# Todo AI Chatbot — Full-Stack Web Application Constitution
+
+# Todo AI Chatbot — Cloud Native Kubernetes Deployment Constitution
 
 ## Core Principles
 
 ### Spec-Driven Development
-No implementation without an approved spec. Every feature MUST trace back to a written spec. All changes MUST follow: Spec → Plan → Tasks → Implement. Phase III introduces three new specs (004, 005, 006) that govern all AI chatbot functionality.
+No implementation without an approved spec. Every feature MUST trace back to a written spec.
+All changes MUST follow: Spec → Plan → Tasks → Implement. Phase III introduces specs 004–006
+governing AI chatbot functionality. Phase IV introduces specs governing containerization, Helm
+chart generation, and Minikube cluster operations.
+
+### Container-First Architecture
+All application services MUST run as isolated Docker containers. No service MUST be executed
+directly on the host machine in a deployed context. Frontend and backend MUST be containerized
+as separate images with clearly defined ports and environment variable interfaces.
+
+### Declarative Infrastructure
+All Kubernetes infrastructure MUST be defined declaratively using Helm charts and Kubernetes
+manifests. Imperative `kubectl` commands MAY only be used for health inspection and ephemeral
+debugging — never for persistent cluster state changes. `helm upgrade` is the ONLY sanctioned
+mechanism for applying infrastructure changes to the cluster.
+
+### AI-Assisted Kubernetes Operations Mandatory
+No manual Kubernetes or Docker operations are permitted. All containerization MUST be performed
+by Claude Code with Gordon guidance. All cluster operations MUST be driven by Claude Code,
+kubectl-ai, or Kagent. Human intervention is limited to approving, validating, and correcting
+AI-generated artifacts.
 
 ### Security-First Design
-Authentication, authorization, and data isolation are paramount. All protected endpoints MUST require a valid JWT. Requests without JWT MUST return 401 Unauthorized. User data isolation is mandatory (no cross-user data access). Conversation history MUST be scoped per user.
+Authentication, authorization, and data isolation are paramount. All protected endpoints MUST
+require a valid JWT. Requests without JWT MUST return 401 Unauthorized. User data isolation is
+mandatory (no cross-user data access). Conversation history MUST be scoped per user.
+Kubernetes Secrets MUST be used for all sensitive values — no hardcoded secrets in any manifest,
+Dockerfile, Helm chart, or values.yaml committed to version control.
 
 ### Deterministic Behavior
-Predictable, testable API and UI flows. All API behavior MUST match the defined REST contract exactly. API responses MUST be consistent and typed. Meaningful HTTP status codes for all API responses. AI chatbot responses MUST be routed through defined MCP tool operations — no freeform database mutations.
+Predictable, testable API and UI flows. All API behavior MUST match the defined REST contract.
+API responses MUST be consistent and typed. Meaningful HTTP status codes for all API responses.
+AI chatbot responses MUST be routed through defined MCP tool operations — no freeform database
+mutations. Kubernetes deployments MUST produce deterministic pod states within the defined
+readiness/liveness check window.
 
 ### Separation of Concerns (Monorepo)
-Authentication, backend, frontend, and AI agent layer are clearly isolated within a single monorepo. No shared session state between frontend and backend. JWT verification MUST be stateless and backend-controlled. The AI agent layer MUST NOT bypass the backend API for data access.
+Authentication, backend, frontend, AI agent layer, and infrastructure artifacts are clearly
+isolated within a single monorepo. No shared session state between frontend and backend.
+JWT verification MUST be stateless and backend-controlled. The AI agent layer MUST NOT bypass
+the backend API for data access. Helm charts MUST be isolated per service.
 
 ### Zero Manual Coding
-All implementation via Claude Code. No manual code edits allowed. No feature creep beyond defined requirements.
+All implementation via Claude Code and designated AI agents. No manual code edits are permitted.
+No manual Dockerfile authoring. No manual Helm chart authoring. No feature creep beyond defined
+requirements. All Kubernetes manifests MUST be generated by AI agents, not hand-written.
 
 ### JWT-Based Authentication
-JWT signature MUST be verified using shared secret. JWT expiration MUST be respected. Task ownership MUST be enforced at query level. Backend MUST NOT trust client-provided user IDs blindly. AI chatbot requests MUST carry the user's JWT for all task operations.
+JWT signature MUST be verified using shared secret. JWT expiration MUST be respected. Task
+ownership MUST be enforced at query level. Backend MUST NOT trust client-provided user IDs
+blindly. AI chatbot requests MUST carry the user's JWT for all task operations.
 
 ### Stateless Server Design
-The backend server MUST remain stateless. All conversation context MUST be persisted in the database, not in server memory. Each AI request MUST be self-contained — the server reconstructs context from stored conversation history.
+The backend server MUST remain stateless. All conversation context MUST be persisted in the
+database, not in server memory. Each AI request MUST be self-contained. Kubernetes pods MUST
+be stateless and horizontally scalable — no pod-local state is permitted.
 
 ### MCP-Driven Task Operations
-All task CRUD operations initiated by the AI chatbot MUST be executed through MCP (Model Context Protocol) tools. The AI agent MUST NOT generate raw SQL or directly mutate the database. MCP tools are the single interface between the AI agent and the task data layer.
+All task CRUD operations initiated by the AI chatbot MUST be executed through MCP tools. The
+AI agent MUST NOT generate raw SQL or directly mutate the database. MCP tools are the single
+interface between the AI agent and the task data layer.
 
 ## Architecture Standards
 
@@ -63,15 +109,27 @@ All task CRUD operations initiated by the AI chatbot MUST be executed through MC
 - **Conversation Storage**: Neon PostgreSQL (conversation + message tables)
 - **Server Model**: Stateless — conversation reconstructed from DB per request
 
+### Phase IV Kubernetes Deployment Stack
+- **Containerization**: Docker Desktop + Docker AI Agent (Gordon)
+- **Container Registry**: Minikube local image cache (`minikube image load`)
+- **Orchestration**: Minikube (local Kubernetes cluster)
+- **Package Manager**: Helm 3+
+- **Intelligent Cluster Operations**: kubectl-ai + Kagent
+- **Deployment Target**: Local Minikube only (no cloud deployment in Phase IV)
+- **Resource Manifests**: Kubernetes Deployment + Service per service tier
+- **Secret Management**: Kubernetes Secrets (no values in version-controlled files)
+- **Image Pull Policy**: `Never` (images loaded into Minikube cache locally)
+
 ## AI Chatbot Architecture
 
 The AI chatbot enables users to manage tasks via natural language. The architecture enforces:
 
 1. **Frontend (ChatKit)** sends user messages with JWT to the backend.
-2. **Backend (FastAPI)** authenticates the request, loads conversation history from DB, invokes the AI agent.
+2. **Backend (FastAPI)** authenticates the request, loads conversation history from DB,
+   invokes the AI agent.
 3. **AI Agent (Agents SDK)** processes the message using MCP tools to read/write tasks.
-4. **MCP Tools** execute task operations (create, read, update, delete, list) against the database via SQLModel.
-5. **Response** flows back through the agent → backend → frontend. Conversation turn is persisted to DB.
+4. **MCP Tools** execute task operations (create, read, update, delete, list) via SQLModel.
+5. **Response** flows back through the agent → backend → frontend. Conversation is persisted.
 
 No direct frontend-to-AI communication. The backend is the sole gateway.
 
@@ -85,54 +143,285 @@ All task operations available to the AI agent MUST be defined as MCP tools:
 - `delete_task` — Delete a task by ID
 - `get_task` — Retrieve a single task by ID
 
-Each MCP tool MUST enforce user ownership via JWT-extracted user ID. No tool may operate on another user's data.
+Each MCP tool MUST enforce user ownership via JWT-extracted user ID. No tool may operate on
+another user's data.
 
 ## Conversation Management
 
 - Conversations MUST be stored in the database with user ownership.
-- Each message (user or assistant) MUST be persisted as a row with role, content, and timestamp.
+- Each message (user or assistant) MUST be persisted with role, content, and timestamp.
 - The backend MUST load conversation history before each AI agent invocation.
 - Conversation history MUST be scoped to the authenticated user only.
 - Old conversations MAY be paginated or summarized for context window management.
 
+## Phase IV: Kubernetes Deployment Architecture
+
+### Overview
+
+Phase IV containerizes the Phase III Todo AI Chatbot and deploys it to a local Minikube cluster
+using Helm charts generated by Claude Code with AI agent tooling. The deployment is agentic —
+no human writes Dockerfiles, Helm charts, or Kubernetes manifests directly.
+
+### Infrastructure Rules
+
+Every service (frontend and backend) MUST have ALL of the following artifacts:
+
+| Artifact | Requirement |
+|----------|-------------|
+| `Dockerfile` | Claude Code / Gordon-assisted; multi-stage where applicable |
+| `Helm chart` | AI-generated; versioned under `charts/<service>/` |
+| `values.yaml` | Configurable per environment; no hardcoded secrets |
+| `Kubernetes Deployment` | Defined in Helm templates |
+| `Kubernetes Service` | NodePort (frontend) or ClusterIP (backend) |
+| Replica strategy | `replicaCount` defined in `values.yaml` (default: 1) |
+| Resource limits | CPU and memory requests/limits defined in `values.yaml` |
+| Liveness probe | HTTP GET on `/healthz` endpoint |
+| Readiness probe | HTTP GET on `/readyz` or `/health` endpoint |
+
+### Service Specification
+
+**Frontend Service**
+- Image: `todo-frontend:latest`
+- Container port: 3000
+- Service type: NodePort (accessible via `minikube service`)
+- Default replicas: 1
+- CPU: request `100m` / limit `500m`
+- Memory: request `128Mi` / limit `512Mi`
+
+**Backend Service**
+- Image: `todo-backend:latest`
+- Container port: 8000
+- Service type: ClusterIP (internal cluster access only)
+- Default replicas: 1
+- CPU: request `200m` / limit `1000m`
+- Memory: request `256Mi` / limit `1Gi`
+
+## AI Agent Operating Model
+
+### Gordon (Docker AI Agent) — Responsibilities
+
+Gordon assists Claude Code for Docker and containerization tasks:
+
+- MUST guide generation of all `Dockerfile` artifacts for frontend and backend services
+- MUST assist with Docker image builds and verify build success
+- Images MUST be loaded into Minikube's image cache (`minikube image load`)
+- MUST NOT directly interact with the Kubernetes cluster
+- Human MAY review Gordon-generated Dockerfiles before build
+
+### kubectl-ai — Responsibilities
+
+kubectl-ai handles ad-hoc Kubernetes natural-language operations:
+
+- MUST generate Kubernetes Secret manifests for sensitive configuration
+- MUST verify pod status, readiness, and log output on demand
+- MUST generate rollback commands when a deployment fails
+- MUST NOT modify Helm chart source files directly
+- MUST be invoked via natural language queries for cluster inspection
+
+### Kagent — Responsibilities
+
+Kagent acts as the autonomous Kubernetes lifecycle operations agent:
+
+- MUST execute `helm install` and `helm upgrade` for all deployments
+- MUST monitor cluster health and report anomalies post-deployment
+- MUST validate all pods reach `Running` state after deployment
+- MUST execute `helm rollback` on deployment failure
+- MUST validate service exposure and accessibility after deployment
+- MUST NOT bypass Helm — all cluster state changes go through Helm
+
+### Human Role
+
+The human operator's role is bounded to:
+
+- Approving specs and plans before execution
+- Reviewing AI-generated Dockerfiles and Helm charts before deployment
+- Providing secret values at runtime (never committed to source)
+- Validating final application accessibility in the browser
+- Triggering rollback when Kagent reports a health failure
+- Providing corrections when AI-generated artifacts fail validation
+
+**The human MUST NOT write Dockerfiles, Helm charts, or Kubernetes manifests directly.**
+
+## Deployment Standards
+
+### Local-Only Deployment Policy
+
+Phase IV targets Minikube exclusively. No cloud deployment (EKS, GKE, AKS) is in scope. All
+infrastructure is disposable and reproducible from checked-in Helm charts and a fresh cluster.
+
+### Helm Upgrade Strategy
+
+All deployments MUST use Helm:
+
+- First deploy: `helm install <release> ./charts/<chart> --values ./charts/<chart>/values.yaml`
+- Subsequent: `helm upgrade <release> ./charts/<chart> --values ./charts/<chart>/values.yaml`
+- The `--atomic` flag SHOULD be used to auto-rollback failed deployments
+- Helm release names MUST be stable and match the service name (e.g., `todo-frontend`)
+
+### Rollback Safety Policy
+
+- If any pod fails to reach `Running` within 120 seconds, Kagent MUST trigger rollback.
+- Rollback command: `helm rollback <release-name> <revision>`
+- Rollback MUST restore the previous known-good Helm revision.
+- After rollback, root-cause analysis MUST be completed before re-deploying.
+- No force-delete of pods is permitted as a workaround for deployment failures.
+
+### Image Management
+
+- All images MUST be loaded into Minikube's local image cache before deployment.
+- `imagePullPolicy` MUST be set to `Never` for local Minikube images.
+- Image tags MUST use semantic versioning or git short SHA for non-development contexts.
+
+## Observability & Health Rules
+
+### Pod Status Checks
+
+- After every deployment, Kagent MUST run `kubectl get pods` and confirm `Running` state.
+- All pods MUST reach `Running` with `1/1` READY before deployment is declared successful.
+- `CrashLoopBackOff` or `ImagePullBackOff` MUST immediately trigger rollback investigation.
+
+### Logs Policy
+
+- Application logs MUST be accessible via `kubectl logs <pod-name>`.
+- kubectl-ai MUST be used for log inspection and anomaly surfacing.
+- Logs MUST NOT contain secrets, API keys, or JWT tokens in plaintext.
+
+### Scaling Validation
+
+- After any scaling event, all replica pods MUST reach `Running` state before completion.
+- Scaling: `kubectl scale deployment/<name> --replicas=<n>` (or via Helm values update).
+- Horizontal Pod Autoscaler (HPA) is out of scope for Phase IV.
+
+### Required Health Endpoints
+
+Every service MUST expose the following HTTP endpoints for Kubernetes probes:
+
+| Endpoint | Method | Expected Response |
+|----------|--------|-------------------|
+| `/health` or `/healthz` | GET | 200 OK |
+| `/ready` or `/readyz` | GET | 200 OK |
+
 ## Security Standards
 
-All protected endpoints MUST require a valid JWT. Requests without JWT MUST return 401 Unauthorized. JWT signature MUST be verified using shared secret. JWT expiration MUST be respected. Task ownership MUST be enforced at query level. Backend MUST NOT trust client-provided user IDs blindly. AI agent tool calls MUST inherit the authenticated user context — no privilege escalation.
+### Universal (All Phases)
+
+All protected endpoints MUST require a valid JWT. Requests without JWT MUST return 401.
+JWT signature MUST be verified using shared secret. JWT expiration MUST be respected.
+Task ownership MUST be enforced at query level. Backend MUST NOT trust client-provided user
+IDs blindly. AI agent tool calls MUST inherit the authenticated user context.
+
+### Phase IV Kubernetes Security Rules
+
+- **No hardcoded secrets**: No secret values (DB_URL, JWT_SECRET, OPENAI_API_KEY) MUST appear
+  in any Dockerfile, Helm chart, `values.yaml`, or Kubernetes manifest in version control.
+- **Kubernetes Secrets**: All sensitive values MUST be stored in Kubernetes Secrets and injected
+  as environment variables via `env.valueFrom.secretKeyRef`.
+- **Secret creation**: kubectl-ai MUST generate `kubectl create secret` commands; humans supply
+  actual values at runtime only.
+- **values.yaml**: MUST reference secret names only (e.g., `secretName: todo-secrets`); actual
+  values are never stored in `values.yaml`.
+- **Image security**: Base images MUST be official minimal variants (e.g., `node:alpine`,
+  `python:slim`). Unnecessary packages MUST NOT be installed in production layers.
+- **Network isolation**: Backend service MUST only be reachable from within the cluster
+  (ClusterIP). No direct external exposure of the backend is permitted.
 
 ## Development Constraints
 
-No manual code edits allowed. All changes MUST follow: Spec → Plan → Tasks → Implement. No feature creep beyond defined requirements. No shared session state between frontend and backend. All configuration via environment variables. All errors MUST return structured JSON responses. AI agent API keys MUST be server-side only — never exposed to the frontend.
+- No manual code edits allowed without spec approval.
+- All changes MUST follow: Spec → Plan → Tasks → Implement.
+- No feature creep beyond defined requirements.
+- No shared session state between frontend and backend.
+- All configuration via environment variables (injected via Kubernetes Secrets/ConfigMaps).
+- All errors MUST return structured JSON responses.
+- AI agent API keys MUST be server-side only — never exposed to the frontend.
+- All cluster state changes MUST go through `helm upgrade`.
+- Helm charts MUST pass `helm lint` without errors before deployment.
 
 ## Quality Constraints
 
-API responses MUST be consistent and typed. Frontend MUST be responsive (mobile-first). Clear loading, error, and empty states in UI. Meaningful HTTP status codes for all API responses. Database schema MUST support future extensibility. AI chatbot MUST handle tool failures gracefully with user-friendly messages.
+- API responses MUST be consistent and typed.
+- Frontend MUST be responsive (mobile-first).
+- Clear loading, error, and empty states in UI.
+- Meaningful HTTP status codes for all API responses.
+- Database schema MUST support future extensibility.
+- AI chatbot MUST handle tool failures gracefully with user-friendly messages.
+- Kubernetes deployments MUST be reproducible from a clean Minikube cluster.
+- Docker images MUST build successfully and pass a smoke-test before loading into Minikube.
 
 ## Testing & Validation Requirements
 
-Manual test scenarios MUST be defined in specs. Auth flow MUST be tested end-to-end. Multi-user isolation MUST be validated. Token expiry behavior MUST be verifiable. CRUD operations MUST be validated per user. AI chatbot conversations MUST be tested for correct MCP tool invocation and response formatting.
+- Manual test scenarios MUST be defined in specs.
+- Auth flow MUST be tested end-to-end.
+- Multi-user isolation MUST be validated.
+- Token expiry behavior MUST be verifiable.
+- CRUD operations MUST be validated per user.
+- AI chatbot conversations MUST be tested for correct MCP tool invocation and formatting.
+- All pods MUST reach `Running` state within 120 seconds of `helm upgrade`.
+- Frontend MUST be accessible via `minikube service` or port-forward.
+- Backend health endpoint MUST return 200 OK from within the cluster.
+- `helm lint` MUST pass without errors on all charts prior to deployment.
 
 ## Documentation Standards
 
-Specs MUST be human-readable and unambiguous. API endpoints MUST be clearly documented. Auth flow MUST be diagrammable from spec alone. Environment variables MUST be explicitly listed. Assumptions MUST be stated explicitly. MCP tool interfaces MUST be documented with input/output schemas.
+- Specs MUST be human-readable and unambiguous.
+- API endpoints MUST be clearly documented.
+- Auth flow MUST be diagrammable from spec alone.
+- Environment variables MUST be explicitly listed in every spec.
+- Assumptions MUST be stated explicitly.
+- MCP tool interfaces MUST be documented with input/output schemas.
+- Helm chart `values.yaml` MUST include inline comments for every configurable value.
+- Kubernetes resource names MUST follow `kebab-case` convention.
 
 ## Phase III Spec Mapping
 
 | Spec | Name | Scope |
 |------|------|-------|
-| 004 | AI Chatbot Backend | Agents SDK integration, MCP tool definitions, conversation persistence, FastAPI endpoints for chat |
+| 004 | AI Chatbot Backend | Agents SDK integration, MCP tool definitions, conversation persistence, FastAPI chat endpoints |
 | 005 | AI Chatbot Frontend | ChatKit integration, chat UI, message streaming, JWT-authenticated chat requests |
-| 006 | AI Task Intelligence | Smart task suggestions, natural language task parsing, multi-step task workflows via agent |
+| 006 | Conversation Persistence | Conversation + message DB persistence, history loading, stateless reconstruction |
+
+## Phase IV Spec Mapping
+
+| Spec | Name | Scope |
+|------|------|-------|
+| 007 | Frontend Containerization | Claude Code + Gordon generates Next.js Dockerfile; image built and loaded into Minikube |
+| 008 | Backend Containerization | Claude Code + Gordon generates FastAPI Dockerfile; image built and loaded into Minikube |
+| 009 | Frontend Helm Chart | Claude Code generates Helm chart for frontend; deployed to Minikube via Kagent |
+| 010 | Backend Helm Chart | Claude Code generates Helm chart for backend; deployed to Minikube via Kagent |
+| 011 | Cluster Validation | Kagent validates pod health, service exposure, and end-to-end app accessibility |
 
 ## Success Criteria
 
 ### Phase I–II (Existing)
-Users can signup and signin successfully. Authenticated users receive valid JWTs. JWT-secured API accepts only authorized requests. Each user can only access their own tasks. All CRUD task operations function correctly. Data persists in Neon PostgreSQL across sessions. Frontend and backend operate independently but securely.
+Users can signup and signin successfully. Authenticated users receive valid JWTs. JWT-secured
+API accepts only authorized requests. Each user can only access their own tasks. All CRUD task
+operations function correctly. Data persists in Neon PostgreSQL across sessions. Frontend and
+backend operate independently but securely.
 
 ### Phase III (AI Chatbot)
-Users can interact with an AI chatbot to manage tasks via natural language. The chatbot correctly invokes MCP tools to create, list, update, and delete tasks. Conversation history persists across sessions. The server remains stateless — no in-memory conversation state. All chatbot operations enforce JWT authentication and user data isolation. The system passes hackathon review for architecture, security, AI integration, and process.
+Users can interact with an AI chatbot to manage tasks via natural language. The chatbot correctly
+invokes MCP tools to create, list, update, and delete tasks. Conversation history persists across
+sessions. The server remains stateless — no in-memory conversation state. All chatbot operations
+enforce JWT authentication and user data isolation.
+
+### Phase IV (Kubernetes Deployment)
+- All services are containerized with Claude Code / Gordon-assisted Dockerfiles.
+- Helm charts exist for both frontend and backend with passing `helm lint`.
+- Both services are deployed to Minikube via Kagent using `helm upgrade --install`.
+- All pods reach `Running` state with `1/1` READY within 120 seconds of deployment.
+- Frontend is accessible via `minikube service` or port-forward on port 3000.
+- Backend health endpoint returns 200 OK from within the cluster.
+- No secrets appear in any version-controlled file.
+- `helm rollback` successfully restores the previous revision when tested.
+- Cluster health is validated by Kagent and reported to the human operator.
+- Scaling to 2 replicas produces additional Running pods without errors.
 
 ## Governance
 
-Constitution supersedes all other practices. Amendments require documentation, approval, and migration plan. All PRs/reviews MUST verify compliance. Complexity MUST be justified. Environment-based secrets management (no hardcoded secrets). Use development guidance for runtime development guidance.
+Constitution supersedes all other practices. Amendments require documentation, approval, and
+migration plan. All PRs/reviews MUST verify compliance. Complexity MUST be justified.
+Environment-based secrets management (no hardcoded secrets). Phase IV adds mandatory AI-agent
+compliance gates: no human MUST author infrastructure artifacts (Dockerfiles, Helm charts,
+Kubernetes manifests) directly without AI agent generation.
 
-**Version**: 2.0.0 | **Ratified**: 2026-01-23 | **Last Amended**: 2026-02-21
+**Version**: 2.1.0 | **Ratified**: 2026-01-23 | **Last Amended**: 2026-03-04
